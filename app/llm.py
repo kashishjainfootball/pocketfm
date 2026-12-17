@@ -24,24 +24,54 @@ FIDELITY = ("Fidelity rules override everything else: use only facts, numbers, n
             "you simplified, merged or reordered.")
 
 
+_FORCE_OK = True  # some models reject a forced tool_choice; we then ask for the tool in words instead
+
+
+def _request(system, messages, tool_name, schema, max_tokens, force):
+    kw = dict(model=CLAUDE_MODEL, max_tokens=max_tokens, system=system, messages=messages,
+              tools=[{"name": tool_name, "description": f"Submit the {tool_name.replace('submit_', '')}.",
+                      "input_schema": schema}])
+    if force:
+        kw["tool_choice"] = {"type": "tool", "name": tool_name}
+    else:
+        kw["system"] = system + (f"\n\nReturn your answer ONLY by calling the {tool_name} tool exactly once, "
+                                 "with every required field. Do not reply in plain text.")
+    with client().messages.stream(**kw) as stream:
+        return stream.get_final_message()
+
+
+def _tool_input(msg, tool_name):
+    for block in msg.content:
+        if block.type == "tool_use" and block.name == tool_name:
+            return block.input
+    return None
+
+
 def call_json(system: str, user: str, tool_name: str, schema: dict, max_tokens: int = 16000, retries: int = 2) -> dict:
     """Ask Claude for one structured result. Returns the tool input dict."""
+    global _FORCE_OK
     last = None
     for attempt in range(retries + 1):
+        messages = [{"role": "user", "content": user}]
         try:
-            with client().messages.stream(
-                model=CLAUDE_MODEL,
-                max_tokens=max_tokens,
-                system=system,
-                tools=[{"name": tool_name, "description": f"Submit the {tool_name.replace('submit_', '')}.", "input_schema": schema}],
-                tool_choice={"type": "tool", "name": tool_name},
-                messages=[{"role": "user", "content": user}],
-            ) as stream:
-                msg = stream.get_final_message()
-            for block in msg.content:
-                if block.type == "tool_use" and block.name == tool_name:
-                    return block.input
-            last = RuntimeError("Claude didn't return a result.")
+            try:
+                msg = _request(system, messages, tool_name, schema, max_tokens, _FORCE_OK)
+            except Exception as e:
+                if _FORCE_OK and "tool_choice" in str(e):
+                    _FORCE_OK = False
+                    msg = _request(system, messages, tool_name, schema, max_tokens, False)
+                else:
+                    raise
+            out = _tool_input(msg, tool_name)
+            if out is None and msg.stop_reason != "max_tokens":
+                # Claude answered in text: ask once more, in the same conversation, for the tool call.
+                messages += [{"role": "assistant", "content": msg.content},
+                             {"role": "user", "content": f"Please submit that now by calling the {tool_name} tool."}]
+                out = _tool_input(_request(system, messages, tool_name, schema, max_tokens, False), tool_name)
+            if out is not None:
+                return out
+            last = RuntimeError("Claude didn't return a result" +
+                                (" (it ran out of room; try a shorter article)." if msg.stop_reason == "max_tokens" else "."))
         except Exception as e:  # network blips, overloads
             last = e
             name = e.__class__.__name__
@@ -49,5 +79,7 @@ def call_json(system: str, user: str, tool_name: str, schema: dict, max_tokens: 
                 raise RuntimeError("Your Anthropic API key was rejected. Check ANTHROPIC_API_KEY in .env.")
             if "NotFound" in name:
                 raise RuntimeError(f"Model '{CLAUDE_MODEL}' wasn't found. Set CLAUDE_MODEL in .env to a model your key can use.")
+            if "BadRequest" in name:
+                break  # retrying the same request won't help
         time.sleep(2 * (attempt + 1))
     raise RuntimeError(f"Claude call failed: {last}")
