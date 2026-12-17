@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sherpa article → video</title>
+<style>
+  :root{--bg:#F6F4EF;--card:#fff;--ink:#2B2A33;--muted:#6b665d;--line:#e4dfd3;--accent:#D85A30;--accent-soft:#FAECE7;
+        --ok:#3B6D11;--ok-soft:#EAF3DE;--warn:#854F0B;--warn-soft:#FEF3C7;--bad:#A32D2D;--bad-soft:#FCEBEB}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Segoe UI",Inter,Roboto,Arial,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
+  h1{font-family:Georgia,serif;font-weight:600;font-size:28px;margin:0 0 4px} .lead{color:var(--muted);margin:0 0 18px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px} .st{font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted)}
+  .st.on{background:var(--ink);color:#fff;border-color:var(--ink)} .st.done{background:var(--ok-soft);color:var(--ok);border-color:#c8dcb0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+  .card h2{font-size:18px;margin:0 0 4px} .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .hidden{display:none!important}
+  label{display:block;font-weight:600;font-size:13px;margin:10px 0 6px}
+  input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  button{font:inherit;cursor:pointer;border-radius:10px;padding:9px 16px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  a.dl{display:inline-block;text-decoration:none;border:1px solid var(--ink);border-radius:10px;padding:8px 14px;color:var(--ink);font-size:14px}
+  .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+  .notice{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+  .bar{height:6px;background:#eee;border-radius:99px;overflow:hidden;margin-top:10px} .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+  .prog{font-size:13px;color:var(--muted);margin-top:6px}
+  .core{font-family:Georgia,serif;font-size:17px;border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:8px 0 12px}
+  h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:18px 0 8px}
+  ol.items{margin:0;padding-left:20px} ol.items li{margin:6px 0}
+  .ev{font-size:12.5px;color:var(--muted);font-style:italic}
+  .badge{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;margin-right:6px;font-style:normal}
+  .b-ok{background:var(--ok-soft);color:var(--ok)} .b-close{background:var(--warn-soft);color:var(--warn)} .b-missing{background:var(--bad-soft);color:var(--bad)}
+  .flags{background:var(--warn-soft);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:13px;color:var(--warn)}
+  .flags ol{margin:6px 0 0;padding-left:20px}
+  .scene{border-top:1px solid var(--line);padding:14px 0} .scene:first-child{border-top:none}
+  .scene .hd{display:flex;gap:10px;align-items:baseline} .scene .hd b{font-size:15px} .scene .hd span{color:var(--muted);font-size:13px}
+  .vo{font-family:Georgia,serif;border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:8px 0}
+  table{border-collapse:collapse;width:100%;font-size:13px} td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top} th{color:var(--muted);font-weight:500}
+  .meta{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .panel{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;font-size:12.5px}
+  .panel img{width:100%;aspect-ratio:16/9;display:block;border-bottom:1px solid var(--line);background:#f3f1ec}
+  .panel .b{padding:8px 10px} .panel .t{display:flex;justify-content:space-between;font-weight:600}
+  .tag{display:inline-block;background:#eeede8;border-radius:5px;padding:1px 6px;margin:4px 4px 0 0;font-size:11px} .tag.k{background:var(--ink);color:#fff}
+  .pf{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:4px 6px;margin-top:6px}
+  video{width:100%;border-radius:10px;background:#000}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sherpa article → video</h1>
+  <p class="lead">Paste a Sherpa Academy article. Approve each step: summary, screenplay, storyboard, then the finished video.</p>
+  <div id="health"></div>
+  <div class="steps"><span class="st" id="st1">1 · Summary</span><span class="st" id="st2">2 · Screenplay</span><span class="st" id="st3">3 · Storyboard</span><span class="st" id="st4">4 · Video</span></div>
+
+  <div class="card">
+    <h2>Article</h2>
+    <p class="sub">Only links from sherpa.pocketfm.com/academy work.</p>
+    <label for="pick">Pick an article</label>
+    <select id="pick"><option value="">Choose from Sherpa Academy</option></select>
+    <label for="url">Or paste a link</label>
+    <input id="url" type="text" placeholder="https://sherpa.pocketfm.com/academy/write-your-episodes/cliffhangers">
+    <div class="err" id="urlErr"></div>
+    <div class="row"><button class="primary" id="goSummary">Summarize article</button><span class="meta" id="artMeta"></span></div>
+    <div id="jobSummary"></div>
+  </div>
+
+  <div class="card hidden" id="cSummary">
+    <h2>1 · Summary</h2><p class="sub">Check it, then approve to write the screenplay.</p>
+    <div id="summaryBody"></div>
+    <div class="row"><button class="primary" id="goScreenplay">Approve summary, write screenplay</button></div>
+    <div id="jobScreenplay"></div>
+  </div>
+
+  <div class="card hidden" id="cScreenplay">
+    <h2>2 · Screenplay</h2><p class="sub">Scene by scene, with voiceover, visuals, music, sound effects and timing. Flags show what to check.</p>
+    <div class="row" style="margin-top:0"><a class="dl" id="dlSp" href="#">Download screenplay PDF</a><a class="dl" id="dlSpJson" href="#">JSON</a></div>
+    <div id="screenplayBody"></div>
+    <label for="spEdit">Edits (optional). Refer to scenes by ID.</label>
+    <textarea id="spEdit" placeholder="S3: make the hook about a writer checking their play count."></textarea>
+    <div class="err" id="spEditErr"></div>
+    <div class="row"><button id="applySp">Apply screenplay edits</button><button class="primary" id="goStoryboard">Approve screenplay, make storyboard</button></div>
+    <div id="jobStoryboardFromSp"></div>
+  </div>
+
+  <div class="card hidden" id="cStoryboard">
+    <h2>3 · Storyboard</h2><p class="sub">One panel per shot, with timing, shot type, framing, transition and audio sync.</p>
+    <div class="row" style="margin-top:0"><a class="dl" id="dlSb" href="#">Download storyboard PDF</a><a class="dl" id="dlSbJson" href="#">JSON</a></div>
+    <div id="storyboardBody"></div>
+    <label for="sbEdit">Edits (optional). Refer to panels by ID.</label>
+    <textarea id="sbEdit" placeholder="S5.4: make the title tags bigger. S6.2: use a slow push instead of a zoom."></textarea>
+    <div class="err" id="sbEditErr"></div>
+    <div class="row"><button id="applySb">Apply storyboard edits</button></div>
+    <label for="voice">Voice</label>
+    <select id="voice" style="max-width:340px"></select>
+    <div class="row"><button class="primary" id="goVideo">Approve storyboard, make video</button></div>
+    <div id="jobVideo"></div>
+  </div>
+
+  <div class="card hidden" id="cVideo">
+    <h2>4 · Video</h2><p class="sub">1920×1080, 24 fps, mobile-ready MP4 with captions.</p>
+    <video id="player" controls></video>
+    <div class="row"><a class="dl" id="dlVideo" href="#">Download MP4</a><a class="dl" id="dlSrt" href="#">Captions (SRT)</a></div>
+  </div>
+</div>
+
+<script>
+const ARTICLES=[["Getting started","How to use Sherpa in 5 minutes","/academy/getting-started/sherpa-in-five-minutes"],["Getting started","Before you publish your first episode","/academy/getting-started/revise-package-and-publish"],["Plan your story","Outline your first 10 episodes","/academy/plan-your-story/outline-your-first-10-episodes"],["Plan your story","Is my book ready to become an audio series?","/academy/plan-your-story/adaptation-and-story-extension"],["Write your episodes","Cliffhangers: 10 types, with real endings from our shows","/academy/write-your-episodes/cliffhangers"],["Write your episodes","Hook a new listener in your first 130 words","/academy/write-your-episodes/write-an-opening-that-hooks"],["Build characters","Villains and rivals listeners love to hate","/academy/build-characters/villains-and-rivals-listeners-love-to-hate"],["Build characters","Wish fulfillment: the payoff listeners wait for","/academy/build-characters/escalate-stakes-and-deliver-wish-fulfilment"],["Grow your audience","Titles, blurbs, covers, and synopsis","/academy/grow-your-audience/titles-blurbs-and-synopsis"],["Grow your audience","How does Pocket FM decide who hears my story?","/academy/grow-your-audience/how-listeners-find-your-story"],["Earn","How do I apply for a Gold contract?","/academy/earn/how-to-apply-for-a-gold-contract"],["Earn","A sample Gold application, annotated","/academy/earn/a-sample-gold-application-annotated"],["Genre guides","How do I write system fantasy?","/academy/genre-guides/system-fantasy-playbook"],["Genre guides","Trope cards: the tropes our listeners pay for","/academy/genre-guides/trope-cards"],["Learn from the hits","My Vampire System: a power that always sends the bill","/academy/learn-from-the-hits/my-vampire-system"],["Learn from the hits","The Alpha's Bride: the hero who refused a bride","/academy/learn-from-the-hits/the-alphas-bride"],["Writer stories","Steven Ade: 6.4 million plays and $75,000 earned","/academy/writer-stories/steven-ade-6-4-million-plays"],["Writer stories","Desiree Nephus: 20 million plays from writing every day","/academy/writer-stories/desiree-nephus"],["Writer stories","Solange Daye on her first romantasy, Claiming the Fake Luna","/academy/writer-stories/solange-daye"]];
+const BASE="https://sherpa.pocketfm.com";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ts=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+let PID=null, STATE=null;
+
+(function(){let g=null,og=null;for(const[c,t,p]of ARTICLES){if(c!==g){og=document.createElement("optgroup");og.label=c;$("pick").appendChild(og);g=c}const o=document.createElement("option");o.value=BASE+p;o.textContent=t;og.appendChild(o)}})();
+$("pick").onchange=()=>{if($("pick").value)$("url").value=$("pick").value;$("urlErr").textContent=""};
+$("url").oninput=()=>{$("pick").value="";$("urlErr").textContent=""};
+["spEdit","sbEdit"].forEach(id=>$(id).oninput=()=>$(id+"Err").textContent="");
+
+async function api(path,opts={}){
+  const r=await fetch(path,{headers:{"content-type":"application/json"},...opts});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.detail||`Request failed (${r.status})`);
+  return j;
+}
+function clientCheck(u){
+  u=u.trim(); if(!u) return "Paste a Sherpa Academy article link.";
+  if(u.startsWith("/academy/")) u=BASE+u; if(!/^https?:\/\//.test(u)) u="https://"+u;
+  let x; try{x=new URL(u)}catch(e){return "That doesn't look like a link."}
+  if(!/^(www\.)?sherpa\.pocketfm\.com$/.test(x.hostname)) return "That link isn't from sherpa.pocketfm.com. Use a Sherpa Academy article link.";
+  if(!/^\/academy\/[a-z0-9-]+\/[a-z0-9-]+\/?$/.test(x.pathname)) return "That isn't a Sherpa Academy article link. Article links look like sherpa.pocketfm.com/academy/<section>/<article>.";
+  return null;
+}
+function jobBox(el,job){
+  if(!job){el.innerHTML="";return}
+  const pct=Math.round(job.progress*100);
+  el.innerHTML=job.status==="error"?`<div class="err">${esc(job.error)}</div>`:
+    job.status==="running"?`<div class="bar"><i style="width:${pct}%"></i></div><div class="prog">${esc(job.message)} · ${Math.round(job.elapsed)}s</div>`:"";
+}
+async function follow(job,el){
+  jobBox(el,job);
+  while(job.status==="running"){await new Promise(r=>setTimeout(r,1500));job=await api(`/api/jobs/${job.id}`);jobBox(el,job)}
+  await refresh();
+  return job;
+}
+function setBusy(b){["goSummary","goScreenplay","applySp","goStoryboard","applySb","goVideo"].forEach(id=>$(id).disabled=b)}
+
+async function health(){
+  try{const h=await api("/api/health");const w=[];
+    if(!h.api_key)w.push("ANTHROPIC_API_KEY isn't set: add it to the .env file and restart the app.");
+    if(!h.ffmpeg)w.push("ffmpeg isn't installed: the video step needs it (winget install Gyan.FFmpeg).");
+    if(!h.npx)w.push("Node.js isn't installed: the video step needs it (winget install OpenJS.NodeJS.LTS).");
+    $("health").innerHTML=w.map(x=>`<div class="notice">${esc(x)}</div>`).join("");
+    $("voice").innerHTML=h.voices.map(v=>`<option value="${v}">${v}${v==="af_heart"?" (default)":""}</option>`).join("");
+  }catch(e){}
+}
+
+$("goSummary").onclick=async()=>{
+  const bad=clientCheck($("url").value); if(bad){$("urlErr").textContent=bad;return}
+  setBusy(true);
+  try{
+    STATE=await api("/api/projects",{method:"POST",body:JSON.stringify({url:$("url").value})});
+    PID=STATE.id; history.replaceState(null,"","#"+PID);
+    $("artMeta").textContent=`${STATE.article.title} · ${STATE.article.words} words`;
+    const job=await api(`/api/projects/${PID}/summary`,{method:"POST"});
+    await follow(job,$("jobSummary"));
+  }catch(e){$("urlErr").textContent=e.message}
+  setBusy(false);
+};
+$("goScreenplay").onclick=()=>run(`/api/projects/${PID}/screenplay`,{},$("jobScreenplay"));
+$("goStoryboard").onclick=()=>run(`/api/projects/${PID}/storyboard`,{},$("jobStoryboardFromSp"));
+$("goVideo").onclick=()=>run(`/api/projects/${PID}/video`,{voice:$("voice").value},$("jobVideo"));
+$("applySp").onclick=()=>{const t=$("spEdit").value.trim();if(t.length<5){$("spEditErr").textContent="Describe the edit first.";return}run(`/api/projects/${PID}/screenplay/edit`,{request:t},$("jobScreenplay")).then(()=>$("spEdit").value="")};
+$("applySb").onclick=()=>{const t=$("sbEdit").value.trim();if(t.length<5){$("sbEditErr").textContent="Describe the edit first.";return}run(`/api/projects/${PID}/storyboard/edit`,{request:t},$("jobStoryboardFromSp")).then(()=>$("sbEdit").value="")};
+async function run(path,body,el){
+  setBusy(true);
+  try{const job=await api(path,{method:"POST",body:JSON.stringify(body)});const done=await follow(job,el);if(done.status==="error")el.scrollIntoView({block:"center"})}
+  catch(e){el.innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  setBusy(false);
+}
+
+function flagsHtml(list,key="scene"){
+  if(!list||!list.length)return "";
+  return `<div class="flags"><b>Flags to check (${list.length})</b><ol>${list.map(f=>typeof f==="string"?`<li>${esc(f)}</li>`:`<li><b>${esc(f[key]||f.panel||f.scene)}</b>: ${esc(f.issue)}</li>`).join("")}</ol></div>`;
+}
+function renderSummary(s){
+  const item=(t,ev,st)=>`<li>${esc(t)}<div class="ev"><span class="badge b-${st||"missing"}">${st==="ok"?"✓ in article":st==="close"?"≈ close":"✗ not found"}</span>“${esc(ev)}”</div></li>`;
+  $("summaryBody").innerHTML=`<b>${esc(s.title)}</b> <span class="meta">· ${s.word_count} words</span>
+    <h3>Core idea</h3><p class="core">${esc(s.core_idea)}</p>
+    <h3>Key points</h3><ol class="items">${s.key_points.map(k=>item(k.point,k.evidence,k.evidence_check)).join("")}</ol>
+    <h3>Examples from the article</h3>${s.examples.length?`<ol class="items">${s.examples.map(k=>item(k.example,k.evidence,k.evidence_check)).join("")}</ol>`:"<p class='meta'>The article gives no concrete examples.</p>"}
+    ${flagsHtml(s.flags)}`;
+}
+function renderScreenplay(sp){
+  const m=sp.meta;
+  $("screenplayBody").innerHTML=`<p class="meta">${ts(m.target_duration_sec)} · ${m.voiceover_word_count} voiceover words at ${m.voiceover_wpm} wpm · ${esc(sp.style.visual_style)}</p>
+  ${sp.changelog&&sp.changelog.length?`<div class="notice"><b>Changes:</b> ${sp.changelog.map(esc).join(" · ")}</div>`:""}
+  ${sp.scenes.map(s=>`<div class="scene"><div class="hd"><b>${esc(s.id)} · ${esc(s.section.replace("_"," "))}</b><span>${ts(s.start_sec)}–${ts(s.end_sec)}</span></div>
+    ${s.voiceover?`<div class="vo">${esc(s.voiceover)}</div>`:`<p class="meta">Music only</p>`}
+    <table><tr><th>Shot</th><th>Time</th><th>Syncs to</th><th>Visual</th><th>Camera</th></tr>${s.shots.map(h=>`<tr><td>${esc(h.id)}</td><td>${ts(h.start_sec)} · ${h.dur_sec}s</td><td>${h.syncs_to?"“"+esc(h.syncs_to)+"”":"—"}</td><td>${esc(h.frame)} ${esc(h.action)}${h.on_screen_text?`<br><i>On screen: “${esc(h.on_screen_text)}”</i>`:""}</td><td>${esc(h.camera)}</td></tr>`).join("")}</table>
+    <p class="meta">Music: ${esc(s.bgm.cue)} (${esc(s.bgm.level)}): ${esc(s.bgm.mood)}<br>SFX: ${s.sfx.length?s.sfx.map(x=>esc(x.sound)+" ("+esc(x.shot)+")").join("; "):"none"}</p></div>`).join("")}
+  ${flagsHtml(sp.flags)}`;
+}
+function renderStoryboard(sb){
+  const m=sb.meta, v=Date.now();
+  $("storyboardBody").innerHTML=`<p class="meta">${m.panel_count} panels · ${ts(m.duration_sec)} · transitions: ${Object.entries(m.transition_counts).map(([k,n])=>k+" "+n).join(", ")}</p>
+  ${sb.changelog&&sb.changelog.length?`<div class="notice"><b>Changes:</b> ${sb.changelog.map(esc).join(" · ")}</div>`:""}
+  ${sb.scenes.map(s=>`<h3>${esc(s.scene_id)} · ${esc(s.section.replace("_"," "))} · ${ts(s.start_sec)}–${ts(s.end_sec)}</h3><div class="grid">${s.panels.map(p=>`
+    <div class="panel"><img loading="lazy" src="/api/projects/${PID}/panels/${encodeURIComponent(p.panel_id)}.svg?v=${v}" alt="${esc(p.panel_id)}">
+    <div class="b"><div class="t"><span>${esc(p.panel_id)}</span><span>${ts(p.start_sec)} · ${p.dur_sec}s</span></div>
+    <span class="tag k">${esc(p.shot_type)}</span><span class="tag">${esc(p.camera)}</span><span class="tag">in: ${esc(p.transition_in.type)}</span>
+    <div>${esc(p.visual)}</div><div class="meta"><i>${esc(p.audio_sync.vo_excerpt||"[music only]")}</i></div>
+    ${(p.flags||[]).map(f=>`<div class="pf">⚑ ${esc(f)}</div>`).join("")}</div></div>`).join("")}</div>`).join("")}`;
+}
+function href(name,dl=true){return `/api/projects/${PID}/files/${name}${dl?"?download=true":""}`}
+
+async function refresh(){
+  if(!PID)return;
+  STATE=await api(`/api/projects/${PID}`);
+  const s=STATE;
+  $("artMeta").textContent=`${s.article.title} · ${s.article.words} words`;
+  if(!$("url").value)$("url").value=s.article.url;
+  $("cSummary").classList.toggle("hidden",!s.summary); if(s.summary)renderSummary(s.summary);
+  $("cScreenplay").classList.toggle("hidden",!s.screenplay); if(s.screenplay)renderScreenplay(s.screenplay);
+  $("cStoryboard").classList.toggle("hidden",!s.storyboard); if(s.storyboard)renderStoryboard(s.storyboard);
+  $("cVideo").classList.toggle("hidden",!s.files["video.mp4"]);
+  if(s.files["video.mp4"]){$("player").src=href("video.mp4",false)+"?v="+Date.now();$("dlVideo").href=href("video.mp4");$("dlSrt").href=href("captions.srt")}
+  $("dlSp").href=href("screenplay.pdf");$("dlSpJson").href=href("screenplay.json");$("dlSb").href=href("storyboard.pdf");$("dlSbJson").href=href("storyboard.json");
+  $("dlSp").classList.toggle("hidden",!s.files["screenplay.pdf"]);$("dlSb").classList.toggle("hidden",!s.files["storyboard.pdf"]);
+  const done=[!!s.summary,!!s.screenplay,!!s.storyboard,!!s.files["video.mp4"]];
+  [1,2,3,4].forEach(i=>{$("st"+i).classList.toggle("done",done[i-1]);$("st"+i).classList.toggle("on",!done[i-1]&&(i===1||done[i-2]))});
+  // resume running jobs after a page reload
+  const map={summary:$("jobSummary"),screenplay:$("jobScreenplay"),storyboard:$("jobStoryboardFromSp"),video:$("jobVideo")};
+  for(const[k,j]of Object.entries(s.jobs||{})){if(j&&j.status==="running"&&!map[k].dataset.following){map[k].dataset.following=1;follow(j,map[k]).then(()=>delete map[k].dataset.following)}}
+}
+health();
+if(location.hash.length>1){PID=location.hash.slice(1);refresh().catch(()=>{PID=null})}
+</script>
+</body>
+</html>
