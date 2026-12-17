@@ -62,7 +62,7 @@ Practical requirements for this app:
 def generate(article: dict, summary: dict) -> dict:
     user = (f"Article: {article['title']}\nURL: {article['url']}\n\n<article>\n{article['text']}\n</article>\n\n"
             f"<approved_summary>\n{summary}\n</approved_summary>\n\nWrite the screenplay.")
-    sp = call_json(system_prompt(), user, "submit_screenplay", SCHEMA, max_tokens=16000)
+    sp = call_json(system_prompt(), user, "submit_screenplay", SCHEMA, max_tokens=32000)
     return finalize(sp, article)
 
 
@@ -72,7 +72,7 @@ def edit(article: dict, current: dict, request: str) -> dict:
             f"<edit_request>\n{request}\n</edit_request>\n\nApply the edit request and return the full revised screenplay. "
             "If an edit would add anything not in the article, don't apply it: add a flag explaining why. "
             "Fill changelog with one line per change.")
-    sp = call_json(system_prompt(), user, "submit_screenplay", SCHEMA, max_tokens=16000)
+    sp = call_json(system_prompt(), user, "submit_screenplay", SCHEMA, max_tokens=32000)
     return finalize(sp, article)
 
 

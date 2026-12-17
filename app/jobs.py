@@ -46,7 +46,11 @@ def start(kind, pid, fn, *args, **kwargs):
             job.message = "Done"
         except Exception as e:  # surface the reason to the page
             job.status = "error"
-            job.error = str(e) or e.__class__.__name__
+            if isinstance(e, KeyError):
+                job.error = f"Claude's answer was missing the field {e}. Try the step again."
+            else:
+                job.error = str(e) or e.__class__.__name__
+            import traceback; traceback.print_exc()
             job.message = "Failed"
             traceback.print_exc()
 

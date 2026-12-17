@@ -1,5 +1,7 @@
 """Claude calls that return validated JSON, by forcing a single tool call with a JSON schema."""
+import json
 import time
+from .config import PROJECTS_DIR
 from .config import ANTHROPIC_API_KEY, CLAUDE_MODEL, RULEBOOKS
 
 _client = None
@@ -40,15 +42,64 @@ def _request(system, messages, tool_name, schema, max_tokens, force):
         return stream.get_final_message()
 
 
-def _tool_input(msg, tool_name):
+def _tool_block(msg, tool_name):
     for block in msg.content:
         if block.type == "tool_use" and block.name == tool_name:
-            return block.input
+            return block
     return None
 
 
+def _repair(out, schema):
+    """Fix the common shape slips: a nested list or object sent as a JSON string."""
+    if not isinstance(out, dict):
+        return out
+    props = schema.get("properties", {})
+    for k, v in list(out.items()):
+        want = props.get(k, {}).get("type")
+        if isinstance(v, str) and want in ("array", "object"):
+            try:
+                out[k] = json.loads(v)
+            except Exception:
+                pass
+    return out
+
+
+def _problems(out, schema, msg):
+    probs = []
+    if msg.stop_reason == "max_tokens":
+        probs.append("your answer was cut off because it was too long; keep every field but write more tightly")
+    if not isinstance(out, dict):
+        return probs + ["the tool input must be a JSON object"]
+    props = schema.get("properties", {})
+    for k in schema.get("required", []):
+        if k not in out:
+            probs.append(f"missing required field '{k}'")
+        else:
+            want = props.get(k, {}).get("type")
+            if want == "array" and not isinstance(out[k], list):
+                probs.append(f"'{k}' must be a JSON array, not {type(out[k]).__name__}")
+            elif want == "array" and not out[k] and k in ("scenes", "panels", "key_points"):
+                probs.append(f"'{k}' must not be empty")
+            elif want == "object" and not isinstance(out[k], dict):
+                probs.append(f"'{k}' must be a JSON object, not {type(out[k]).__name__}")
+    return probs
+
+
+def _debug(tool_name, msg):
+    try:
+        d = PROJECTS_DIR / "_debug"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{tool_name}-{int(time.time())}.json").write_text(
+            json.dumps({"stop_reason": msg.stop_reason, "content": [b.model_dump() for b in msg.content]}, indent=1),
+            encoding="utf-8")
+    except Exception:
+        pass
+
+
 def call_json(system: str, user: str, tool_name: str, schema: dict, max_tokens: int = 16000, retries: int = 2) -> dict:
-    """Ask Claude for one structured result. Returns the tool input dict."""
+    """Ask Claude for one structured result. Returns the tool input dict, checked against the schema's
+    required top-level fields. If Claude answers in text, sends a broken shape, or runs out of room,
+    it is told what was wrong and asked to submit again."""
     global _FORCE_OK
     last = None
     for attempt in range(retries + 1):
@@ -62,16 +113,26 @@ def call_json(system: str, user: str, tool_name: str, schema: dict, max_tokens: 
                     msg = _request(system, messages, tool_name, schema, max_tokens, False)
                 else:
                     raise
-            out = _tool_input(msg, tool_name)
-            if out is None and msg.stop_reason != "max_tokens":
-                # Claude answered in text: ask once more, in the same conversation, for the tool call.
-                messages += [{"role": "assistant", "content": msg.content},
-                             {"role": "user", "content": f"Please submit that now by calling the {tool_name} tool."}]
-                out = _tool_input(_request(system, messages, tool_name, schema, max_tokens, False), tool_name)
-            if out is not None:
-                return out
-            last = RuntimeError("Claude didn't return a result" +
-                                (" (it ran out of room; try a shorter article)." if msg.stop_reason == "max_tokens" else "."))
+            for fix in range(2):
+                block = _tool_block(msg, tool_name)
+                if block is not None:
+                    out = _repair(block.input, schema)
+                    probs = _problems(out, schema, msg)
+                    if not probs:
+                        return out
+                    reply = [{"type": "tool_result", "tool_use_id": block.id, "is_error": True,
+                              "content": "Not accepted: " + "; ".join(probs) +
+                                         f". Call {tool_name} again with the complete result."}]
+                else:
+                    probs = ["no tool call"] + (["answer cut off"] if msg.stop_reason == "max_tokens" else [])
+                    reply = f"Please submit the complete result now by calling the {tool_name} tool."
+                _debug(tool_name, msg)
+                last = RuntimeError(f"Claude's {tool_name.replace('submit_', '')} was incomplete ({'; '.join(probs)}).")
+                if msg.stop_reason == "max_tokens" and block is None:
+                    break  # a cut-off text answer can't be continued usefully; start over with more room
+                messages = messages + [{"role": "assistant", "content": msg.content}, {"role": "user", "content": reply}]
+                msg = _request(system, messages, tool_name, schema, max_tokens, False)
+            max_tokens = min(int(max_tokens * 1.5), 64000)
         except Exception as e:  # network blips, overloads
             last = e
             name = e.__class__.__name__
